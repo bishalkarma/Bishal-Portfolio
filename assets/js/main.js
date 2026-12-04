@@ -182,7 +182,10 @@
     if (!startStr) return;
     var start = parseDate(startStr);
     var end = endStr ? parseDate(endStr) : new Date();
-    var m = monthsBetween(start, end);
+    /* Inclusive month count — matches the published resume convention
+       (Nov 2018 – Jan 2025 reads as "6 yrs 3 mos"), and keeps "Present"
+       roles accurate as time passes. */
+    var m = monthsBetween(start, end) + 1;
     if (m >= 0) out.textContent = formatDuration(m);
   });
 

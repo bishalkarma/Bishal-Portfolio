@@ -267,6 +267,7 @@ em{font-style:italic;}
 .drawer.is-open .drawer-links a:nth-child(6){transition-delay:.36s}
 .drawer-links a .idx{font-family:var(--mono);font-size:.8rem;color:var(--accent-ink);letter-spacing:.1em;}
 .drawer-links a:hover{color:var(--accent-ink);}
+.drawer-close{position:absolute;top:16px;right:5vw;}
 .drawer-foot{
   margin-top:auto;display:flex;flex-wrap:wrap;gap:1.4rem;
   font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;color:var(--text-2);
