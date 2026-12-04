@@ -760,6 +760,19 @@ a.c-val:hover .arr-ne{transform:translate(2px,-2px);}
 .form-note{
   font-size:.76rem;line-height:1.7;color:var(--text-3);
 }
+.form-success{
+  display:flex;align-items:flex-start;gap:.8rem;
+  font-size:1rem;line-height:1.6;color:var(--text);
+  background:var(--accent-soft);border:1px solid var(--hairline-gold);
+  border-radius:var(--r-inner);padding:1.1rem 1.2rem;
+}
+.form-success svg{flex:none;margin-top:.15rem;}
+.contact-form:not(.is-sent) .form-success{display:none;}
+.contact-form.is-sent .field,
+.contact-form.is-sent .hp-wrap,
+.contact-form.is-sent button[type="submit"],
+.contact-form.is-sent .form-note{display:none;}
+.hp-wrap{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;}
 
 /* ─── 19. RESPONSIVE (stage 2 additions) ────────────────────── */
 @media (max-width:1080px){

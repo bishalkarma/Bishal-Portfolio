@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
-# CV is offered to human visitors via the site's Download button;
-# keep crawlers and AI scrapers away from the file itself.
+# The CV is shared personally after a request via the contact form;
+# there is no public CV file — keep crawlers and AI scrapers away
+# from any CV path just in case.
 Disallow: /assets/cv/
