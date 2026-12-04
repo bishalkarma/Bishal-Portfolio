@@ -229,7 +229,21 @@
     }
   }
 
-  /* ── 9. CONTACT FORM → mailto (no backend, by design) ────── */
+  /* ── 9. CONTACT FORM ────────────────────────────────────────
+     "Request my CV"  → Edge Function cv-request: logs the request
+                        and auto-emails the CV (once Resend is set up)
+     Any other topic  → mailto compose (no backend, by design)  */
+  var SB_URL = 'https://jxbhbbqtoxfxcyxvvzfh.supabase.co';
+  var SB_PUBLISHABLE_KEY = 'sb_publishable_kBEkbHcPbyL2FOdW-LFbLg_S2kMSky8';
+  var CV_TOPIC = 'Request my CV';
+
+  $$('[data-cv-request]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var t = $('#cf-topic');
+      if (t) t.value = CV_TOPIC;
+    });
+  });
+
   var form = $('#contactForm');
   if (form) {
     form.addEventListener('submit', function (e) {
@@ -238,19 +252,56 @@
       var email = $('#cf-email', form);
       var topic = $('#cf-topic', form);
       var message = $('#cf-message', form);
+      var honey = $('#cf-website', form);
       var senderName = name && name.value.trim() ? name.value.trim() : 'Website visitor';
       var senderEmail = email && email.value.trim() ? email.value.trim() : '';
+      var messageText = message && message.value.trim() ? message.value.trim() : '';
+
+      if (topic && topic.value === CV_TOPIC) {
+        var btn = $('button[type="submit"]', form);
+        var okText = $('#cfSuccessText', form);
+        if (btn) btn.disabled = true;
+        fetch(SB_URL + '/functions/v1/cv-request', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: SB_PUBLISHABLE_KEY,
+            Authorization: 'Bearer ' + SB_PUBLISHABLE_KEY
+          },
+          body: JSON.stringify({
+            name: senderName,
+            email: senderEmail,
+            purpose: messageText,
+            website: honey ? honey.value : ''
+          })
+        }).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        }).then(function (data) {
+          if (okText) {
+            okText.textContent = (data && data.emailed)
+              ? 'Thank you — your CV is on its way to ' + senderEmail + '.'
+              : 'Thank you — your request is logged. Your CV will be sent to your inbox shortly.';
+          }
+          form.classList.add('is-sent');
+        }).catch(function () {
+          /* Function unreachable → fall back to a personal email draft */
+          if (btn) btn.disabled = false;
+          window.location.href = 'mailto:bishalkarma12@gmail.com?subject=' +
+            encodeURIComponent('CV request — ' + senderName) + '&body=' +
+            encodeURIComponent((messageText || 'Please send me your CV.') +
+              '\n\n—\nName: ' + senderName +
+              (senderEmail ? '\nEmail: ' + senderEmail : ''));
+        });
+        return;
+      }
+
       var subject = 'Website enquiry' + (topic && topic.value ? ' — ' + topic.value : '') + ' — ' + senderName;
-      var lines = [];
-      lines.push(message && message.value.trim() ? message.value.trim() : '');
-      lines.push('');
-      lines.push('—');
-      lines.push('Name: ' + senderName);
+      var lines = [messageText, '', '—', 'Name: ' + senderName];
       if (senderEmail) lines.push('Email: ' + senderEmail);
       if (topic && topic.value) lines.push('Topic: ' + topic.value);
-      var body = lines.join('\n');
       window.location.href = 'mailto:bishalkarma12@gmail.com?subject=' +
-        encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
     });
   }
 
