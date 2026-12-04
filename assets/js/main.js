@@ -127,6 +127,32 @@
     revealEls.forEach(function (el) { ro.observe(el); });
   }
 
+  /* ── 5b. STAGGER GROUPS · BRAND CHIPS · TIMELINE DRAW ────── */
+  $$('[data-stagger]').forEach(function (group) {
+    var step = parseFloat(group.getAttribute('data-stagger')) || 0.08;
+    Array.prototype.forEach.call(group.children, function (child, i) {
+      child.style.setProperty('--rd', (i * step) + 's');
+    });
+  });
+  $$('.bd-group').forEach(function (group) {
+    Array.prototype.forEach.call($$('.bd-cell', group), function (cell, i) {
+      cell.style.setProperty('--cd', (0.06 + i * 0.045) + 's');
+    });
+  });
+  var tl = $('.tl');
+  if (tl) {
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      tl.classList.add('is-drawn');
+    } else {
+      var tlo = new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) { entry.target.classList.add('is-drawn'); obs.unobserve(entry.target); }
+        });
+      }, { threshold: 0.06 });
+      tlo.observe(tl);
+    }
+  }
+
   /* ── 6. ANIMATED STATISTICS ───────────────────────────────── */
   function animateCount(el) {
     var target = parseInt(el.getAttribute('data-count'), 10);
