@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+# CV is offered to human visitors via the site's Download button;
+# keep crawlers and AI scrapers away from the file itself.
+Disallow: /assets/cv/
